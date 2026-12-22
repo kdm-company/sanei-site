@@ -4,7 +4,8 @@ const BLOCK = [/^\/\.git(\/|$)/, /^\/\.github(\/|$)/, /^\/\.wrangler(\/|$)/, /^\
 const HOST = 'sanei-barrel.jp';
 const NOTE_RSS = 'https://note.com/sanei_barrel/rss';
 const FEED_PATH = '/assets/note-feed.json';
-const FEED_TTL = 3600; // 1時間キャッシュ
+const FEED_TTL = 600; // 10分キャッシュ（記事が0件のときは1分）
+const CACHE_VERSION = 'v2'; // キャッシュを捨てたいときは上げる
 
 export default {
   async fetch(request, env, ctx) {
@@ -21,12 +22,12 @@ export default {
 
 async function noteFeed(request, env, ctx) {
   const cache = caches.default;
-  const key = new Request(new URL(FEED_PATH, request.url).toString());
+  const key = new Request(new URL(FEED_PATH + '?' + CACHE_VERSION, request.url).toString());
   const hit = await cache.match(key);
   if (hit) return hit;
   let items;
   try {
-    const res = await fetch(NOTE_RSS, { headers: { 'User-Agent': 'sanei-barrel.jp feed' }, cf: { cacheTtl: FEED_TTL } });
+    const res = await fetch(NOTE_RSS, { headers: { 'User-Agent': 'sanei-barrel.jp feed' }, cf: { cacheTtl: 60 } });
     if (!res.ok) throw new Error('note ' + res.status);
     items = parseRss(await res.text()).slice(0, 3);
   } catch (e) {
@@ -34,7 +35,7 @@ async function noteFeed(request, env, ctx) {
     return env.ASSETS.fetch(new Request(new URL(FEED_PATH, request.url), request));
   }
   const out = new Response(JSON.stringify({ items }), {
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': `public, max-age=${FEED_TTL}` },
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': `public, max-age=${items.length ? FEED_TTL : 60}` },
   });
   ctx.waitUntil(cache.put(key, out.clone()));
   return out;

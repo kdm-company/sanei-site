@@ -14,7 +14,7 @@
 
 - `www.sanei-barrel.jp` → `sanei-barrel.jp` へ 301
 - `.md`・`scripts/`・`差し替え写真/`・設定ファイルなど公開しないパスは 404（アップロード対象からも `.assetsignore` で除外）
-- `/assets/note-feed.json`：note（https://note.com/sanei_barrel/rss）の最新3件をその場で取得して返す（1時間キャッシュ）。トップの「NEWS / NOTE」が `assets/note-feed.js` で表示する。note に届かないときはリポジトリの `assets/note-feed.json`（控え）を返す
+- `/assets/note-feed.json`：note（https://note.com/sanei_barrel/rss）の最新3件をその場で取得して返す（10分キャッシュ。0件のときは1分）。トップの「NEWS / NOTE」が `assets/note-feed.js` で表示する。note に届かないときはリポジトリの `assets/note-feed.json`（控え）を返す
 
 ## 更新のしかた
 
