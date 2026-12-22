@@ -3,6 +3,8 @@
 const BLOCK = [/^\/\.git(\/|$)/, /^\/\.github(\/|$)/, /^\/\.wrangler(\/|$)/, /^\/scripts(\/|$)/, /^\/wrangler\.jsonc?$/, /^\/_worker\.js$/, /^\/\.(gitignore|assetsignore)$/, /\.md$/i, /^\/%E5%B7%AE%E3%81%97%E6%9B%BF%E3%81%88/i];
 const HOST = 'sanei-barrel.jp';
 const NOTE_RSS = 'https://note.com/sanei_barrel/rss';
+const NOTE_API = 'https://note.com/api/v2/creators/sanei_barrel/contents?kind=note&page=1';
+const UA = 'Mozilla/5.0 (compatible; sanei-barrel.jp note feed)';
 const FEED_PATH = '/assets/note-feed.json';
 const FEED_TTL = 600; // 10分キャッシュ（記事が0件のときは1分）
 const CACHE_VERSION = 'v2'; // キャッシュを捨てたいときは上げる
@@ -26,15 +28,32 @@ async function noteFeed(request, env, ctx) {
   const key = new Request(new URL(FEED_PATH + '?' + CACHE_VERSION, request.url).toString());
   const hit = await cache.match(key);
   if (hit) return hit;
-  let items;
+  let items = null;
+  // 1) RSS、2) note の公開 API の順に試す。どちらも失敗したらリポジトリの控えを返す
   try {
-    const res = await fetch(NOTE_RSS, { headers: { 'User-Agent': 'sanei-barrel.jp feed' }, cf: { cacheTtl: 60 } });
-    if (!res.ok) throw new Error('note ' + res.status);
+    const res = await fetch(NOTE_RSS, { headers: { 'User-Agent': UA, 'Accept': 'application/rss+xml, application/xml' }, cf: { cacheTtl: 60 } });
+    if (!res.ok) throw new Error('rss ' + res.status);
     items = parseRss(await res.text()).slice(0, 3);
+    if (!items.length) items = null;
   } catch (e) {
-    // note に届かないときは、リポジトリに置いた控えの JSON を返す（キャッシュしない）
-    return env.ASSETS.fetch(new Request(new URL(FEED_PATH, request.url), request));
+    console.log('note rss failed:', String(e));
   }
+  if (!items) {
+    try {
+      const res = await fetch(NOTE_API, { headers: { 'User-Agent': UA, 'Accept': 'application/json' }, cf: { cacheTtl: 60 } });
+      if (!res.ok) throw new Error('api ' + res.status);
+      const data = await res.json();
+      items = (data?.data?.contents || []).slice(0, 3).map((c) => ({
+        title: c.name || '',
+        link: c.noteUrl || '',
+        date: formatDate(c.publishAt),
+        image: typeof c.eyecatch === 'string' && c.eyecatch.startsWith('https://') ? c.eyecatch : '',
+      })).filter((i) => i.link.startsWith('https://note.com/'));
+    } catch (e) {
+      console.log('note api failed:', String(e));
+    }
+  }
+  if (!items) return env.ASSETS.fetch(new Request(new URL(FEED_PATH, request.url), request));
   const out = new Response(JSON.stringify({ items }), {
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
@@ -57,11 +76,15 @@ function parseRss(xml) {
       const img = tag('description').match(/<img[^>]+src="([^"]+)"/);
       image = img ? img[1] : '';
     }
-    const d = new Date(tag('pubDate'));
-    const date = isNaN(d) ? '' : new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d).replace(/\//g, '.');
+    const date = formatDate(tag('pubDate'));
     items.push({ title: tag('title'), link, date, image: image.startsWith('https://') ? image : '' });
   }
   return items;
+}
+
+function formatDate(v) {
+  const d = new Date(v);
+  return isNaN(d) ? '' : new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d).replace(/\//g, '.');
 }
 
 function decode(s) {
