@@ -15,7 +15,8 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     if (BLOCK.some((re) => re.test(url.pathname))) return new Response('Not Found', { status: 404 });
-    if (url.pathname === FEED_PATH) return noteFeed(request, env, ctx);
+    // /api/note-feed はキャッシュされない入口。旧 URL（/assets/note-feed.json）も同じ処理を返す
+    if (url.pathname === '/api/note-feed' || url.pathname === FEED_PATH) return noteFeed(request, env, ctx);
     return env.ASSETS.fetch(request);
   },
 };
@@ -35,7 +36,7 @@ async function noteFeed(request, env, ctx) {
     return env.ASSETS.fetch(new Request(new URL(FEED_PATH, request.url), request));
   }
   const out = new Response(JSON.stringify({ items }), {
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': `public, max-age=${items.length ? FEED_TTL : 60}` },
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
   ctx.waitUntil(cache.put(key, out.clone()));
   return out;
