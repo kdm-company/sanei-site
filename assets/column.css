@@ -1,0 +1,48 @@
+/* コラム（/column/）の見た目。2026-12-22 追加。tools/build.mjs が作るページだけが読む */
+.columnHero .wrap{padding-bottom:60px}
+.subpage .columnHero h1{font-size:clamp(24px,3vw,38px);line-height:1.6;letter-spacing:.08em;max-width:900px;margin:6px 0 4px;text-wrap:pretty}
+.subpage .columnHero .breadcrumb{display:block}
+.subpage .columnHero .breadcrumb a{white-space:nowrap}
+.columnDate{margin:18px 0 0;font:700 13px Arial,sans-serif;letter-spacing:.2em;color:var(--pale)}
+.columnArticle{padding:72px 0 96px}
+.columnBody{width:min(90%,760px);margin:auto}
+.columnFigure{margin:0 0 44px}
+.columnFigure img{aspect-ratio:3/2;object-fit:cover}
+.columnLead{margin:0 0 48px;font-family:"Noto Serif JP","Yu Mincho",serif;font-size:clamp(17px,1.9vw,20px);font-weight:600;line-height:2;letter-spacing:.05em;color:var(--deep)}
+.columnProse{font-size:16px;line-height:2.05}
+.columnProse h2{margin:64px 0 20px;padding:0 0 14px;border-bottom:1px solid var(--line);font-family:"Noto Serif JP","Yu Mincho",serif;font-size:clamp(20px,2.3vw,25px);font-weight:600;line-height:1.6;letter-spacing:.06em;color:var(--deep)}
+.columnProse h3{margin:40px 0 12px;font-size:17px;letter-spacing:.06em;color:var(--deep)}
+.columnProse p{margin:0 0 1.5em}
+.columnProse ul{margin:0 0 1.6em;padding:22px 26px 22px 46px;background:var(--off);border-left:2px solid var(--blue)}
+.columnProse li{margin:4px 0}
+.columnProse a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.columnProse strong{color:var(--deep)}
+.columnBack{margin:64px 0 0;padding-top:28px;border-top:1px solid var(--line);font-size:14px;font-weight:700}
+.columnBack a{color:var(--blue)}
+.columnBack a:before{content:"← "}
+.columnList{padding:80px 0 104px}
+.columnMore{padding:72px 0 88px}
+.columnMoreTitle{margin:0 0 32px;font-family:"Noto Serif JP","Yu Mincho",serif;font-size:22px;font-weight:600;letter-spacing:.1em;color:var(--deep)}
+.columnGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 32px}
+.columnCard{display:block}
+.columnThumb{display:block;overflow:hidden;margin-bottom:18px}
+.columnThumb img{aspect-ratio:3/2;object-fit:cover;transition:transform .5s ease}
+.columnCard:hover .columnThumb img{transform:scale(1.03)}
+.columnCard time{font:700 12px Arial,sans-serif;letter-spacing:.18em;color:var(--blue)}
+.columnCard h3{margin:6px 0 10px;font-size:16px;line-height:1.7;letter-spacing:.05em;color:var(--dark)}
+.columnCard:hover h3{color:var(--blue)}
+.columnCard p{margin:0;font-size:13px;line-height:1.9;color:var(--gray);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:900px){.columnGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){
+.columnHero .wrap{padding:48px 0 40px}
+.subpage .columnHero h1{font-size:21px;line-height:1.65;letter-spacing:.05em}
+.columnArticle{padding:40px 0 64px}
+.columnFigure{margin:0 -5.6% 32px}
+.columnLead{font-size:16px;margin-bottom:36px}
+.columnProse{font-size:15px;line-height:2}
+.columnProse h2{margin:48px 0 16px;font-size:19px}
+.columnProse ul{padding:18px 18px 18px 36px}
+.columnList{padding:48px 0 72px}
+.columnMore{padding:56px 0 64px}
+.columnGrid{grid-template-columns:1fr;gap:36px}
+}

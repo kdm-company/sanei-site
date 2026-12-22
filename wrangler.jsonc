@@ -8,8 +8,10 @@
     { "pattern": "sanei-barrel.jp", "custom_domain": true },
     { "pattern": "www.sanei-barrel.jp", "custom_domain": true }
   ],
+  // 配信のたびに tools/build.mjs が dist/ を組み立てる（記事は content/column/*.md。2026-12-22〜）
+  "build": { "command": "node tools/build.mjs" },
   "assets": {
-    "directory": "./",
+    "directory": "./dist",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "run_worker_first": true
